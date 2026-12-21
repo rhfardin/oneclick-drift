@@ -1,0 +1,6 @@
+DKIM-Signature: h=From:List-Unsubscribe:List-Unsubscribe-Post; b=placeholder
+From: example@example.test
+List-Unsubscribe: <https://mail.example.test/out?t=sample>, <mailto:remove@example.test>
+List-Unsubscribe-Post: List-Unsubscribe=One-Click
+
+Synthetic newsletter

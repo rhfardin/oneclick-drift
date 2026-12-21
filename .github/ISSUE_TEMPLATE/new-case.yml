@@ -1,0 +1,17 @@
+name: Suggest a Oneclick Drift check
+description: Describe a failure pattern and the result a check should return.
+body:
+  - type: textarea
+    id: failure
+    attributes:
+      label: What could go wrong?
+      description: Give a small example with invented data and the finding you expect.
+    validations:
+      required: true
+  - type: textarea
+    id: safe
+    attributes:
+      label: What should still pass?
+      description: Show an intentional or harmless change that a new check should handle.
+    validations:
+      required: true

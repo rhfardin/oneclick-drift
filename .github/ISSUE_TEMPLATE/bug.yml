@@ -1,0 +1,30 @@
+name: Reproduce a Oneclick Drift problem
+description: Report a missed change, false alarm, crash or installation problem.
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use only invented data. Remove private paths, tokens and source values from logs.
+        For vulnerabilities use [private reporting](https://github.com/rhfardin/oneclick-drift/security/advisories/new).
+  - type: input
+    id: versions
+    attributes:
+      label: Environment
+      description: Include OS, Python version and the output of oneclick-drift --version.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Minimal reproduction
+      description: Include a minimal invented input and the exact command, or the installation steps.
+    validations:
+      required: true
+  - type: textarea
+    id: observations
+    attributes:
+      label: Expected and actual outcome
+      description: Include the exit code and relevant redacted output.
+    validations:
+      required: true
