@@ -1,0 +1,9 @@
+From: example@example.test
+DKIM-Signature: v=1; d=example.test; s=sample;
+ h=From:List-Unsubscribe:
+ List-Unsubscribe-Post; b=placeholder
+List-Unsubscribe: <https://redirect.example.test/track?id=sample>,
+ <mailto:remove@example.test>
+List-Unsubscribe-Post: List-Unsubscribe=One-Click
+
+Synthetic newsletter

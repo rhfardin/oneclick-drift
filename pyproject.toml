@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "oneclick-drift"
+version = "0.1.0"
+description = "Compare one-click unsubscribe headers before and after delivery without displaying or visiting private links."
+requires-python = ">=3.11"
+readme = "README.md"
+license = "MIT"
+
+[project.scripts]
+oneclick-drift = "oneclick_drift:main"
+
+[project.urls]
+Repository = "https://github.com/rhfardin/oneclick-drift"
+
+[tool.setuptools]
+py-modules = ["oneclick_drift"]
