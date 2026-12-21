@@ -91,3 +91,68 @@ class Drift(unittest.TestCase):
             compare(draft, signed.replace(b"t=sample", b"t=second"))["changed"],
             ["query"],
         )
+
+    def test_query_counts_hide_keys_and_values(self):
+        for query, added, removed, order in [
+            (b"t=new", 0, 0, True),
+            (b"secret=t", 1, 1, False),
+            (b"t=one&t=two", 1, 0, False),
+        ]:
+            report = compare(draft, signed.replace(b"t=sample", query))
+            info = report["query_detail"]
+            self.assertEqual(
+                (info["keys_added"], info["keys_removed"], info["same_key_sequence"]),
+                (added, removed, order),
+            )
+            self.assertNotIn("secret", str(report))
+
+    def test_controls(self):
+        for char in [b"\r", b"\x00", b"\x7f"]:
+            r = compare(draft, signed.replace(b"From:", b"X: " + char + b"\nFrom:"))
+            self.assertTrue(r["review"])
+
+    def test_bad_routes(self):
+        for invalid in [
+            b"host:0",
+            b"a..test",
+            b"x" * 64 + b".test",
+            b"a-.",
+            b"ex%20ample",
+        ]:
+            self.assertFalse(
+                compare(draft, signed.replace(b"mail.example.test", invalid))[
+                    "compared"
+                ]
+            )
+
+    def test_invalid_middle_capture(self):
+        from oneclick_drift import trace
+
+        r = trace([draft, b"", signed])
+        self.assertTrue(r["review"])
+        self.assertFalse(any(h["compared"] for h in r["hops"]))
+
+    def test_no_network(self):
+        from unittest.mock import patch
+
+        with (
+            patch("socket.getaddrinfo", side_effect=AssertionError),
+            patch("socket.socket", side_effect=AssertionError),
+        ):
+            self.assertFalse(compare(draft, signed)["review"])
+
+    def test_fragment(self):
+        self.assertFalse(
+            compare(draft, signed.replace(b"t=sample", b"t=sample#x"))["compared"]
+        )
+
+    def test_explicit_port(self):
+        self.assertEqual(
+            compare(
+                draft, signed.replace(b"mail.example.test", b"mail.example.test:443")
+            )["changed"],
+            ["port"],
+        )
+
+    def test_same_raw_header_lf_crlf(self):
+        self.assertFalse(compare(draft, signed.replace(b"\n", b"\r\n"))["review"])

@@ -1,17 +1,28 @@
 name: Checks
 on:
   push:
-    branches: [main]
+    branches: [main, "release/**"]
   pull_request:
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   verify:
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
     strategy:
+      fail-fast: false
       matrix:
-        python: ["3.11", "3.14"]
+        os: [ubuntu-latest]
+        python: ["3.11", "3.12", "3.13", "3.14"]
+        include:
+          - os: windows-latest
+            python: "3.14"
+          - os: macos-latest
+            python: "3.14"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -19,6 +30,35 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ matrix.python }}
+      - run: python -m oneclick_drift --version
       - run: python -m unittest -v
       - run: python -m pip install --no-deps .
-      - run: oneclick-drift --help
+      - name: Test installed command outside checkout
+        working-directory: ${{ runner.temp }}
+        run: oneclick-drift --demo
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+      - run: python -m pip install build==1.6.1 ruff==0.17.8
+      - run: ruff check . && ruff format --check .
+      - run: python tools/load_check.py
+      - run: python tools/build_zipapp.py
+      - run: python -I dist/oneclick-drift.pyz --demo
+      - run: python -m build
+      - run: python -m pip install --no-deps dist/*.whl
+      - name: Check installed wheel and source distribution
+        run: |
+          set -eu
+          tar -xzf dist/*.tar.gz -C "$RUNNER_TEMP"
+          cd "$RUNNER_TEMP"
+          oneclick-drift --demo > report.json
+          python -c "import json; r=json.load(open('report.json')); assert r['schema_version']==1 and not r['review']"
+          cd oneclick_drift-*/
+          python -m unittest
