@@ -14,6 +14,26 @@ SAMPLES = ROOT / "examples"
 
 
 class Command(unittest.TestCase):
+    def test_hop_policy(self):
+        r = json.loads(
+            self.run_cli(1, "--demo", "--allow-hop-host", "other.example.org")
+        )
+        self.assertTrue(
+            all("unexpected_hop_host" in c["errors"] for c in r["captures"])
+        )
+        self.assertNotIn("example.org", str(r))
+        self.run_cli(
+            0,
+            "--demo",
+            "--allow-hop-host",
+            "MAIL.EXAMPLE.TEST",
+            "--allow-hop-host",
+            "a.org",
+        )
+
+    def test_reject_hop_wildcards(self):
+        self.run_cli(2, "--demo", "--allow-hop-host", "*.example.org")
+
     def setUp(self):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)

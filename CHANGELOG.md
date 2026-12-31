@@ -1,5 +1,9 @@
 # Changes
 
+## 0.3.0
+
+Use repeatable `--allow-hop-host HOST` to enforce an exact allowlist on every usable HTTPS endpoint, including the draft and intermediate captures. Keep `--expect-host` to apply a separate final policy. The report identifies each violating capture without printing its URL.
+
 ## 0.2.0
 
 Locate changes across up to 32 captures, including rewrites reversed before delivery. Check a single message or enforce exact final hosts. Query summaries omit names and values.

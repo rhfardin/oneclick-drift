@@ -10,7 +10,7 @@ from email.parser import BytesHeaderParser
 from pathlib import Path
 from urllib.parse import urlsplit
 
-__version__ = "0.2.0"
+__version__ = "0.3.0"
 LIST = "list-unsubscribe"
 POST = "list-unsubscribe-post"
 LIMIT = 256 * 1024
@@ -152,12 +152,13 @@ def difference(a, b):
     return info
 
 
-def trace(messages, expected_hosts=()):
+def trace(messages, expected_hosts=(), *, hop_hosts=()):
     """Return positions and categories only. Positions are one-based."""
     if not 1 <= len(messages) <= 32:
         raise ValueError("Use 1 to 32 messages")
     allowed = {h.lower() for h in expected_hosts}
-    if not all(valid_host(h) for h in allowed):
+    permitted = {h.lower() for h in hop_hosts}
+    if not all(valid_host(h) for h in allowed | permitted):
         raise ValueError("Invalid host policy")
     captures = []
     endpoints_seen = []
@@ -166,6 +167,8 @@ def trace(messages, expected_hosts=()):
     for i, message in enumerate(messages, 1):
         final = i == len(messages)
         status, endpoint = inspect(message, final)
+        if permitted and endpoint and endpoint["host"] not in permitted:
+            status["errors"].append("unexpected_hop_host")
         if final and allowed and endpoint and endpoint["host"] not in allowed:
             status["errors"].append("unexpected_final_host")
         if i > 1:
@@ -232,6 +235,12 @@ def main(argv=None):
         help="Allowed final HTTPS hostname, repeatable",
     )
     p.add_argument("--format", choices=("text", "json"), default="json")
+    p.add_argument(
+        "--allow-hop-host",
+        action="append",
+        default=[],
+        help="Allowed hostname at every stage, repeatable",
+    )
     a = p.parse_args(argv)
     if (a.check or a.demo) and a.captures:
         p.error("Do not mix modes")
@@ -255,7 +264,7 @@ def main(argv=None):
                     f"Cannot read capture {i}. Limit is 256 KiB of headers per message."
                 )
     try:
-        report = trace(messages, a.expect_host)
+        report = trace(messages, a.expect_host, hop_hosts=a.allow_hop_host)
     except ValueError:
         p.error("Invalid hostname policy or capture")
     print(

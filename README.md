@@ -2,18 +2,18 @@
 
 Find where an email provider changed a one-click unsubscribe link. Compare a draft EML and its delivered copy offline, without logging link values or visiting an endpoint.
 
-[![Checks](https://github.com/rhfardin/oneclick-drift/actions/workflows/checks.yml/badge.svg)](https://github.com/rhfardin/oneclick-drift/actions/workflows/checks.yml) · [MIT](LICENSE) · Python 3.11+ · [v0.2.0](https://github.com/rhfardin/oneclick-drift/releases/tag/v0.2.0)
+[![Checks](https://github.com/rhfardin/oneclick-drift/actions/workflows/checks.yml/badge.svg)](https://github.com/rhfardin/oneclick-drift/actions/workflows/checks.yml) · [MIT](LICENSE) · Python 3.11+ · [v0.3.0](https://github.com/rhfardin/oneclick-drift/releases/tag/v0.3.0)
 
 ## Try it in under a minute
 
-Download [`oneclick-drift.pyz`](https://github.com/rhfardin/oneclick-drift/releases/download/v0.2.0/oneclick-drift.pyz) and run the built-in synthetic example with Python 3.11 or later. The demo reads no customer files and writes no output files.
+Download [`oneclick-drift.pyz`](https://github.com/rhfardin/oneclick-drift/releases/download/v0.3.0/oneclick-drift.pyz) and run the built-in synthetic example with Python 3.11 or later. The demo reads no customer files and writes no output files.
 
 ```sh
 python3 oneclick-drift.pyz --demo
 python3 oneclick-drift.pyz --help
 ```
 
-The [release](https://github.com/rhfardin/oneclick-drift/releases/tag/v0.2.0) also includes a wheel, source archive and `SHA256SUMS`. Compare the download with the matching digest before running. The examples below use a source checkout. Replace `python3 oneclick_drift.py` with `python3 oneclick-drift.pyz` to use the archive with your own files.
+The [release](https://github.com/rhfardin/oneclick-drift/releases/tag/v0.3.0) also includes a wheel, source archive and `SHA256SUMS`. Compare the download with the matching digest before running. The examples below use a source checkout. Replace `python3 oneclick_drift.py` with `python3 oneclick-drift.pyz` to use the archive with your own files.
 
 ## Reproduce a tracking rewrite
 
@@ -82,3 +82,7 @@ python3 tools/load_check.py
 ```
 
 See [release changes](CHANGELOG.md), [operating limits and private reporting](SECURITY.md) and [starter tasks for contributors](CONTRIBUTING.md).
+
+## New in 0.3.0
+
+Use repeatable `--allow-hop-host HOST` to enforce an exact allowlist on every usable HTTPS endpoint, including the draft and intermediate captures. Keep `--expect-host` to apply a separate final policy. The report identifies each violating capture without printing its URL.
